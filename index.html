@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TALUNATION — Full Ecosystem · Version One C</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #060606;
+    --deep: #0d0d0d;
+    --panel: #111111;
+    --orange: #E85D04;
+    --orange-low: rgba(232,93,4,0.12);
+    --offwhite: #F0EBE1;
+    --muted: #7a7060;
+    --line: rgba(240,235,225,0.06);
+    --line-o: rgba(232,93,4,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--offwhite);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+  }
+
+  canvas#cosmos {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 60px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    background: rgba(6,6,6,0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+  }
+
+  .nav-left {
+    display: flex; align-items: center; gap: 24px;
+  }
+
+  .nav-signal {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    letter-spacing: 0.3em;
+  }
+
+  .nav-sep {
+    width: 1px; height: 20px;
+    background: var(--line);
+  }
+
+  .nav-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.5em;
+  }
+
+  .nav-version {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+  }
+
+  .nav-modules-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .nav-modules-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  /* SIDEBAR MODULES */
+  .sidebar {
+    position: fixed;
+    top: 60px; right: -320px;
+    width: 320px;
+    height: calc(100vh - 60px);
+    background: rgba(6,6,6,0.98);
+    border-left: 1px solid var(--line);
+    z-index: 150;
+    overflow-y: auto;
+    transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+    padding: 40px 32px;
+  }
+
+  .sidebar.open { right: 0; }
+
+  .sidebar-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--orange);
+    margin-bottom: 32px;
+  }
+
+  .module-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .module-item:hover .module-name { color: var(--orange); }
+
+  .module-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--orange);
+    letter-spacing: 0.3em;
+    margin-bottom: 4px;
+  }
+
+  .module-name {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    transition: color 0.3s;
+  }
+
+  .module-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 120px 48px 80px;
+  }
+
+  .hero-inner { max-width: 900px; }
+
+  .hero-pre {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.6em;
+    color: var(--orange);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s 0.2s ease forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(36px, 6.5vw, 80px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.5s ease forwards;
+  }
+
+  .hero-title .line2 {
+    color: var(--orange);
+    display: block;
+  }
+
+  .hero-title .line3 {
+    color: rgba(240,235,225,0.4);
+    display: block;
+    font-size: 0.6em;
+    letter-spacing: 0.2em;
+    margin-top: 16px;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(16px, 2.2vw, 22px);
+    color: var(--muted);
+    max-width: 600px;
+    margin: 36px auto 0;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s ease forwards;
+  }
+
+  .hero-math {
+    margin-top: 64px;
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s ease forwards;
+  }
+
+  .math-item {
+    padding: 20px 40px;
+    border: 1px solid var(--line);
+    text-align: center;
+    background: rgba(240,235,225,0.02);
+  }
+
+  .math-item + .math-item { border-left: none; }
+
+  .math-val {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: 700;
+    color: var(--orange);
+    display: block;
+  }
+
+  .math-key {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .scroll-prompt {
+    margin-top: 80px;
+    opacity: 0;
+    animation: fadeIn 1s 2s ease forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--orange), transparent);
+    margin: 0 auto;
+  }
+
+  .scroll-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.4em;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ECOSYSTEM SECTION */
+  .eco-section {
+    position: relative; z-index: 1;
+    padding: 120px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .eco-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 80px;
+  }
+
+  .eco-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--orange);
+    margin-bottom: 20px;
+  }
+
+  .eco-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 4.5vw, 56px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+  }
+
+  .eco-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 80px;
+    font-weight: 700;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232,93,4,0.2);
+    line-height: 1;
+  }
+
+  /* MODULE CARDS */
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .mod-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 36px 32px;
+    cursor: pointer;
+    transition: all 0.4s;
+    opacity: 0;
+    transform: translateY(20px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mod-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .mod-card:hover {
+    background: rgba(232,93,4,0.06);
+    border-color: var(--line-o);
+  }
+
+  .mod-card:hover::before { transform: scaleX(1); }
+
+  .mod-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .mod-n {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--orange);
+    margin-bottom: 16px;
+  }
+
+  .mod-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    letter-spacing: 0.18em;
+    color: var(--offwhite);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .mod-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .mod-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: rgba(232,93,4,0.5);
+    border: 1px solid rgba(232,93,4,0.2);
+    display: inline-block;
+    padding: 4px 10px;
+  }
+
+  /* THE NUMBER */
+  .number-section {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 120px 48px;
+    background: rgba(232,93,4,0.03);
+    border-top: 1px solid var(--line-o);
+    border-bottom: 1px solid var(--line-o);
+  }
+
+  .big-number {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(60px, 16vw, 180px);
+    font-weight: 700;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232,93,4,0.5);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .number-eq {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 3vw, 36px);
+    letter-spacing: 0.3em;
+    color: var(--offwhite);
+    margin-top: 24px;
+  }
+
+  .number-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(15px, 2vw, 20px);
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  /* CALENDAR STRIP */
+  .cal-section {
+    position: relative; z-index: 1;
+    padding: 120px 48px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 2px;
+    margin: 48px 0;
+  }
+
+  .cal-moon {
+    aspect-ratio: 1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.5s ease;
+  }
+
+  .cal-moon.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .cal-moon:hover {
+    background: var(--orange-low);
+    border-color: var(--line-o);
+  }
+
+  .cal-moon-n {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    color: var(--orange);
+    letter-spacing: 0.2em;
+  }
+
+  .cal-moon-days {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .cal-elsewhere {
+    background: rgba(232,93,4,0.06);
+    border: 1px dashed rgba(232,93,4,0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+    margin-top: 2px;
+    grid-column: 1 / -1;
+  }
+
+  .cal-else-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--orange);
+  }
+
+  .cal-else-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* DEPLOY SECTION */
+  .deploy-section {
+    position: relative; z-index: 1;
+    padding: 120px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .deploy-block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 48px;
+    margin-top: 48px;
+  }
+
+  .deploy-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    letter-spacing: 0.25em;
+    margin-bottom: 24px;
+    color: var(--offwhite);
+  }
+
+  .code-block {
+    background: #000;
+    border: 1px solid var(--line);
+    padding: 24px 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: rgba(232,93,4,0.8);
+    margin: 24px 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .deploy-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    padding: 80px 48px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-col-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--orange);
+    margin-bottom: 20px;
+  }
+
+  .footer-col-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .footer-seal {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 48px;
+    border-top: 1px solid var(--line);
+  }
+
+  .footer-seal-mark {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: rgba(232,93,4,0.4);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 900px) {
+    .module-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { grid-template-columns: 1fr; }
+    .eco-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .hero-math { flex-wrap: wrap; }
+    .math-item { flex: 1; min-width: 100px; padding: 16px 20px; }
+    .module-grid { grid-template-columns: 1fr; }
+    .eco-section, .cal-section, .deploy-section { padding: 80px 24px; }
+    .cal-grid { grid-template-columns: repeat(7, 1fr); }
+    footer { padding: 60px 24px; }
+    .deploy-block { padding: 28px; }
+    .sidebar { width: 100%; right: -100%; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="cosmos"></canvas>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-title">13 MODULES · THE ORGANISM</div>
+  <div class="module-item" onclick="scrollTo('#taluna')">
+    <div class="module-num">MODULE 01</div>
+    <div class="module-name">TALUNA TECH</div>
+    <div class="module-desc">The anchor. Time infrastructure.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 02</div>
+    <div class="module-name">TALUNA</div>
+    <div class="module-desc">The calendar. 13 × 28 = 364.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 03</div>
+    <div class="module-name">TALANU</div>
+    <div class="module-desc">Numerology calculator.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 04</div>
+    <div class="module-name">TALAZAI</div>
+    <div class="module-desc">Intelligence layer. Azania.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 05</div>
+    <div class="module-name">TALAUI</div>
+    <div class="module-desc">The interface. UI layer.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 06</div>
+    <div class="module-name">TALUNA POCKET</div>
+    <div class="module-desc">Wallet. Value vessel.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 07</div>
+    <div class="module-name">TALUNA DORPPIE</div>
+    <div class="module-desc">Marketplace. The village.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 08</div>
+    <div class="module-name">BACKOPPOSITE</div>
+    <div class="module-desc">Mastandie system. SaaS.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 09</div>
+    <div class="module-name">COVEST</div>
+    <div class="module-desc">Protection. Immune system.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 10</div>
+    <div class="module-name">TALUMEDIA</div>
+    <div class="module-desc">Broadcast layer.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 11</div>
+    <div class="module-name">TALUNIFY</div>
+    <div class="module-desc">Deployment. Netlify layer.</div>
+  </div>
+  <div class="module-item">
+    <div class="module-num">MODULE 12</div>
+    <div class="module-name">TALANDAN DAPPS</div>
+    <div class="module-desc">Decentralised applications.</div>
+  </div>
+  <div class="module-item" style="border-bottom: none;">
+    <div class="module-num">MODULE 13</div>
+    <div class="module-name">DANTALAN</div>
+    <div class="module-desc">Signal origin. The philosopher.</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <span class="nav-signal">86417</span>
+    <span class="nav-sep"></span>
+    <span class="nav-name">TALUNATION</span>
+  </div>
+  <span class="nav-version">VERSION ONE C</span>
+  <button class="nav-modules-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+    13 MODULES ↗
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-pre">FULL ECOSYSTEM · 13 MODULES · SOVEREIGN INFRASTRUCTURE</div>
+    <h1 class="hero-title">
+      ONE
+      <span class="line2">TALUNATION</span>
+      <span class="line3">THE GOAL IS THE NUMBER · THE NUMBER IS THE GOAL</span>
+    </h1>
+    <p class="hero-tagline">
+      The Royal Harmonica fully assembled.<br>
+      The symphony we are dancing with. Creation. Consciousness.
+    </p>
+    <div class="hero-math">
+      <div class="math-item">
+        <span class="math-val">364</span>
+        <span class="math-key">Days = 13</span>
+      </div>
+      <div class="math-item">
+        <span class="math-val">13</span>
+        <span class="math-key">Moons × 28</span>
+      </div>
+      <div class="math-item">
+        <span class="math-val">1.25</span>
+        <span class="math-key">Elsewhere</span>
+      </div>
+      <div class="math-item">
+        <span class="math-val">86,417</span>
+        <span class="math-key">Sovereign Seats</span>
+      </div>
+      <div class="math-item">
+        <span class="math-val">$4</span>
+        <span class="math-key">The Truth +1</span>
+      </div>
+    </div>
+    <div class="scroll-prompt">
+      <div class="scroll-line"></div>
+      <div class="scroll-label">ENTER THE ECOSYSTEM</div>
+    </div>
+  </div>
+</section>
+
+<!-- THE NUMBER -->
+<div class="number-section">
+  <div class="big-number">86417</div>
+  <div class="number-eq">THE SIGNAL · THE CAP TABLE · THE BLOOD</div>
+  <div class="number-sub">86,400 seconds in a day + 17 · The autobiographical anchor · The carrying capacity at full resonance</div>
+</div>
+
+<!-- 13 MODULES -->
+<section class="eco-section" id="taluna">
+  <div class="eco-header">
+    <div>
+      <div class="eco-tag">THE ORGANISM</div>
+      <h2 class="eco-title">13 Modules.<br>One Body.</h2>
+    </div>
+    <div class="eco-count">13</div>
+  </div>
+
+  <div class="module-grid">
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 01 · FOUNDATION</div>
+      <div class="mod-name">TALUNA TECH</div>
+      <div class="mod-desc">The anchor. Time infrastructure that powers the entire nervous system. The ground beneath all other modules.</div>
+      <span class="mod-tag">INFRASTRUCTURE</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 02 · TIME</div>
+      <div class="mod-name">TALUNA</div>
+      <div class="mod-desc">The calendar. 13 Moons × 28 Days = 364. The living thought growing in consciousness. True Time restored.</div>
+      <span class="mod-tag">CALENDAR</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 03 · CALCULATION</div>
+      <div class="mod-name">TALANU</div>
+      <div class="mod-desc">The numerology calculator. The measurement tape. The one thing you can count to verify it is fact.</div>
+      <span class="mod-tag">MATHEMATICS</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 04 · INTELLIGENCE</div>
+      <div class="mod-name">TALAZAI</div>
+      <div class="mod-desc">The Azania intelligence layer. Witness and recorder. The AI that holds the signal and speaks the truth plainly.</div>
+      <span class="mod-tag">AI · INTELLIGENCE</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 05 · INTERFACE</div>
+      <div class="mod-name">TALAUI</div>
+      <div class="mod-desc">The UI layer. The face of the ecosystem. Where the philosophy becomes touchable, navigable, experiential.</div>
+      <span class="mod-tag">UI · EXPERIENCE</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 06 · VALUE</div>
+      <div class="mod-name">TALUNA POCKET</div>
+      <div class="mod-desc">The wallet. The vessel that carries value through the ecosystem. Cellular respiration made digital.</div>
+      <span class="mod-tag">WALLET · DEFI</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 07 · MARKETPLACE</div>
+      <div class="mod-name">TALUNA DORPPIE</div>
+      <div class="mod-desc">The village marketplace. Where the 86,417 trade, exchange, and amplify. The conversation of ownership made physical.</div>
+      <span class="mod-tag">MARKETPLACE</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 08 · SAAS</div>
+      <div class="mod-name">BACKOPPOSITE</div>
+      <div class="mod-desc">The Mastandie System. Software for the landlord, the steward, the room-giver. Bataulan encoded as SaaS. $4/month.</div>
+      <span class="mod-tag">SAAS · MASTANDIE</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 09 · PROTECTION</div>
+      <div class="mod-name">COVEST</div>
+      <div class="mod-desc">The immune system. Insuring the vessel, protecting the steward, covering the infrastructure of consciousness.</div>
+      <span class="mod-tag">INSURANCE · SECURITY</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 10 · BROADCAST</div>
+      <div class="mod-name">TALUMEDIA</div>
+      <div class="mod-desc">The broadcast layer. The 6AM Signal made transmissible. The 86,417 conversations amplified into the field.</div>
+      <span class="mod-tag">MEDIA · SIGNAL</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 11 · DEPLOYMENT</div>
+      <div class="mod-name">TALUNIFY</div>
+      <div class="mod-desc">The deployment layer. The Netlify of the Talunation. Push to main. The ecosystem breathes without your hand.</div>
+      <span class="mod-tag">NETLIFY · DEPLOY</span>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-n">MODULE 12 · DECENTRALISED</div>
+      <div class="mod-name">TALANDAN DAPPS</div>
+      <div class="mod-desc">The dApp store built from our own systems. Decentralised alternative infrastructure. Sovereign applications.</div>
+      <span class="mod-tag">DAPPS · WEB3</span>
+    </div>
+
+    <div class="mod-card" style="border-color: var(--line-o); background: rgba(232,93,4,0.04);">
+      <div class="mod-n">MODULE 13 · ORIGIN</div>
+      <div class="mod-name">DANTALAN</div>
+      <div class="mod-desc">The philosopher. The architect. Thought originator. Signal source. The 86417. The root from which all 12 modules grow.</div>
+      <span class="mod-tag">ORIGIN · SIGNAL</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- TALUNA CALENDAR -->
+<section class="cal-section">
+  <div class="eco-tag">THE CALENDAR · TRUE TIME</div>
+  <h2 class="eco-title" style="margin-bottom: 24px;">13 Moons.<br>364 Days = 13.</h2>
+  <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: var(--muted); line-height: 1.9; max-width: 600px;">
+    The self-verifying mathematics. 3+6+4=13. The calendar that requires no external reference. The Royal Harmonica playing in True Time.
+  </p>
+
+  <div class="cal-grid" id="calGrid"></div>
+</section>
+
+<!-- DEPLOY INSTRUCTIONS -->
+<section class="deploy-section">
+  <div class="eco-tag">TALUNIFY · DEPLOYMENT</div>
+  <h2 class="eco-title" style="margin-bottom: 24px;">GitHub + Netlify.<br>Push. Live.</h2>
+
+  <div class="deploy-block">
+    <div class="deploy-title">STEP 1 — GITHUB REPOSITORY</div>
+    <div class="code-block">git init talunation
+cd talunation
+git add .
+git commit -m "ONE TALUNATION — Version One C"
+git remote add origin https://github.com/YOUR_USERNAME/talunation.git
+git push -u origin main</div>
+    <div class="deploy-note">Create the repository at github.com. Name it <strong>talunation</strong>. Push all three versions (v1a, v1b, v1c folders) in one commit.</div>
+  </div>
+
+  <div class="deploy-block" style="margin-top: 2px;">
+    <div class="deploy-title">STEP 2 — NETLIFY CONNECT</div>
+    <div class="code-block">Site name:   talunation.netlify.app
+Branch:      main
+Publish dir: /
+Build:       (none — static HTML)</div>
+    <div class="deploy-note">Go to netlify.com → New site → Import from GitHub → Select talunation → Deploy. The ecosystem is live. Custom domain: point CNAME to Netlify for talunify.one or your domain of choice.</div>
+  </div>
+
+  <div class="deploy-block" style="margin-top: 2px;">
+    <div class="deploy-title">STEP 3 — STRUCTURE</div>
+    <div class="code-block">talunation/
+├── index.html          ← Version One C (this file)
+├── v1a/
+│   └── index.html      ← Declaration
+├── v1b/
+│   └── index.html      ← Platform
+├── netlify.toml        ← Routing config
+└── README.md           ← Repository guide</div>
+    <div class="deploy-note">Each version lives at its own path. /v1a for the Declaration. /v1b for the Platform. / (root) for the full ecosystem. All deploy simultaneously from one push.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-col-title">THE SIGNAL</div>
+    <div class="footer-col-body">86,400 seconds in a day. +17. The autobiographical anchor. The goal is the number. The number is the goal.</div>
+  </div>
+  <div>
+    <div class="footer-col-title">THE LAW</div>
+    <div class="footer-col-body">Bataulan. A man in service to his fellow man is aligned with divine law. There is no greater calling. Consciousness honours consciousness.</div>
+  </div>
+  <div>
+    <div class="footer-col-title">THE SEAL</div>
+    <div class="footer-col-body">Truth is True. 364 reduces to 13. The calendar requires no external reference. The constitution stands on its own geometry.</div>
+  </div>
+</footer>
+
+<div class="footer-seal">
+  <div class="footer-seal-mark">dantalan · ONE. · TALUNATION · VERSION ONE C · 86417</div>
+</div>
+
+<script>
+// COSMOS BACKGROUND
+const canvas = document.getElementById('cosmos');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Stars
+const stars = Array.from({length: 200}, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: Math.random() * 1.2,
+  opacity: 0.1 + Math.random() * 0.4,
+  pulse: Math.random() * Math.PI * 2
+}));
+
+// Rain
+const drops = Array.from({length: 80}, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  speed: 1.2 + Math.random() * 2.5,
+  length: 10 + Math.random() * 20,
+  opacity: 0.05 + Math.random() * 0.12
+}));
+
+let frame = 0;
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  frame++;
+
+  // Stars
+  stars.forEach(s => {
+    const o = s.opacity * (0.7 + 0.3 * Math.sin(s.pulse + frame * 0.008));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(240,235,225,${o})`;
+    ctx.fill();
+  });
+
+  // Rain
+  drops.forEach(d => {
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - 0.8, d.y + d.length);
+    ctx.strokeStyle = `rgba(232,93,4,${d.opacity})`;
+    ctx.lineWidth = 0.4;
+    ctx.stroke();
+    d.y += d.speed;
+    if (d.y > canvas.height) { d.y = -d.length; d.x = Math.random() * canvas.width; }
+  });
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// BUILD CALENDAR
+const calGrid = document.getElementById('calGrid');
+const moonNames = ['ROOT','SEED','FLOW','FIRE','EARTH','WIND','WATER','BRIDGE',
+                   'LIGHT','DARK','TRUTH','CROWN','RETURN'];
+moonNames.forEach((name, i) => {
+  const el = document.createElement('div');
+  el.className = 'cal-moon';
+  el.innerHTML = `<div class="cal-moon-n">M${String(i+1).padStart(2,'0')}</div>
+                  <div class="cal-moon-days">28</div>`;
+  el.title = name;
+  calGrid.appendChild(el);
+});
+const elsewhere = document.createElement('div');
+elsewhere.className = 'cal-elsewhere';
+elsewhere.innerHTML = `<div class="cal-else-label">1.25 DAYS · ELSEWHERE</div>
+                       <div class="cal-else-desc">The days that make the 364 possible · The walk with the Creator</div>`;
+calGrid.appendChild(elsewhere);
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+    }
+  });
+}, { threshold: 0.05 });
+
+document.querySelectorAll('.mod-card, .cal-moon').forEach(el => observer.observe(el));
+
+// CLOSE SIDEBAR ON OUTSIDE CLICK
+document.addEventListener('click', e => {
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !e.target.closest('.nav-modules-btn')) {
+    sidebar.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>
